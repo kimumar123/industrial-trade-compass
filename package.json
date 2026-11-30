@@ -1,0 +1,1 @@
+{"name":"industrial-trade-compass","version":"0.0.1","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node --check web/app.js && node --check build.mjs && node tests/check-build.mjs"},"engines":{"node":">=22"}}

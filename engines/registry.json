@@ -1,0 +1,5 @@
+[
+ {"id":"uk-fts","name":"UK Find a Tender","kind":"procurement","status":"approved","url":"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages","licence":"Open Government Licence v3.0","licence_url":"https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/","evidence":"https://data.open-contracting.org/en/publication/41"},
+ {"id":"us-census","name":"US Census international trade","kind":"trade","status":"approved","url":"https://api.census.gov/data/timeseries/intltrade","licence":"US Census public statistical data; attribution retained","licence_url":"https://www.census.gov/about/policies/quality/copyright.html","evidence":"https://www.census.gov/data/developers/data-sets/international-trade.html"},
+ {"id":"un-comtrade","name":"UN Comtrade","kind":"trade","status":"restricted","url":"https://comtrade.un.org/","licence":"Commercial reuse not established","licence_url":"https://comtrade.un.org/en/license-agreement","evidence":"https://comtrade.un.org/en/license-agreement"}
+]
