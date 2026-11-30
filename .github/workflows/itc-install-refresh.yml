@@ -1,0 +1,75 @@
+name: ITC Install and Refresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: itc-refresh
+  cancel-in-progress: false
+
+jobs:
+  install-refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install source once
+        run: |
+          if [ ! -f build.mjs ]; then
+            python - <<'PY'
+          import pathlib, zipfile
+          root=pathlib.Path('.').resolve()
+          with zipfile.ZipFile('ITC_000_Foundation.zip') as z:
+              for f in z.infolist():
+                  p=(root/f.filename).resolve()
+                  if not p.is_relative_to(root) or f.filename.startswith('.github/') or f.filename.startswith('.git/'):
+                      raise ValueError('Unsafe path')
+                  if not f.is_dir():
+                      p.parent.mkdir(parents=True,exist_ok=True)
+                      if p.exists() and f.filename!='README.md':
+                          raise ValueError('Existing file '+f.filename)
+                      p.write_bytes(z.read(f))
+          PY
+          fi
+
+      - name: Validate source
+        run: |
+          python -m unittest discover -s tests -v
+          node build.mjs
+          npm test
+
+      - name: Refresh permitted data
+        env:
+          CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+        run: python engines/refresh.py
+
+      - name: Validate refreshed build
+        run: |
+          node build.mjs
+          npm test
+
+      - name: Commit tested source and data
+        run: |
+          git config user.name 'ITC automation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- web engines data tests docs build.mjs package.json README.md .gitignore
+          if ! git diff --cached --quiet; then
+            git commit -m 'ITC: validated foundation and intelligence refresh'
+            git push
+          fi
+          
